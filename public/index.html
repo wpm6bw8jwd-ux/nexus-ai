@@ -44,6 +44,15 @@
 			.intro h2 { margin: 0; max-width: 430px; font-size: clamp(26px, 7vw, 34px); line-height: 1.12; letter-spacing: -.04em; }
 			.intro p { margin: 9px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 			.shortcut-note { margin: -12px 0 18px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+			.recording-card { margin: 0 0 20px; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: rgba(31,41,55,.62); }
+			.recording-card h3 { margin: 0; font-size: 14px; }
+			.recording-card p { margin: 6px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+			.recording-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+			.recording-button { border: 1px solid #55439b; border-radius: 10px; padding: 9px 12px; background: #312e81; color: #f5f3ff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+			.recording-button.secondary { background: rgba(31,41,55,.9); border-color: var(--border); color: #e2e8f0; }
+			.recording-button:disabled { opacity: .45; cursor: default; }
+			.recording-status { color: var(--muted); font-size: 11px; }
+			.recording-preview { width: 100%; max-height: 280px; margin-top: 12px; border-radius: 12px; background: #020617; }
 			.chat-messages { display: flex; flex-direction: column; gap: 12px; }
 			.message { max-width: 86%; line-height: 1.55; font-size: 15px; animation: enter .18s ease-out; }
 			.message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -55,7 +64,7 @@
 			.quick-action-heading { grid-column: 1 / -1; }
 			.quick-action { min-height: 80px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; border: 1px solid var(--border); background: linear-gradient(145deg, rgba(31,41,55,.94), rgba(17,24,39,.92)); color: #e2e8f0; text-align: left; border-radius: 14px; padding: 12px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, transform .15s; }
 			.quick-action:hover { border-color: #8b5cf6; transform: translateY(-1px); }
-			.quick-action:focus-visible, .icon-button:focus-visible, .send-button:focus-visible, .shortcut-button:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+			.quick-action:focus-visible, .icon-button:focus-visible, .send-button:focus-visible, .shortcut-button:focus-visible, .attach-button:focus-visible, .remove-file-button:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
 			.action-icon { color: #c4b5fd; font-size: 17px; line-height: 1; }
 			.typing { display: none; color: var(--muted); font-size: 12px; padding: 4px 4px 0; }
 			.typing.visible { display: block; }
@@ -65,6 +74,11 @@
 			.shortcut-button { border: 0; padding: 5px 0; background: transparent; color: #c4b5fd; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 			.shortcut-button:disabled { opacity: .45; cursor: default; }
 			.shortcut-name { max-width: 55%; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+			.attach-button { width: 36px; height: 38px; flex: 0 0 36px; border: 0; background: transparent; color: #cbd5e1; font-size: 19px; cursor: pointer; }
+			.file-status { display: flex; align-items: center; gap: 8px; min-height: 0; color: #c4b5fd; font-size: 11px; }
+			.file-status:empty { display: none; }
+			.file-disclosure { margin: 6px 2px 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
+			.remove-file-button { border: 0; background: transparent; color: #cbd5e1; font: inherit; cursor: pointer; }
 			textarea { flex: 1; min-height: 38px; max-height: 120px; border: 0; outline: 0; resize: none; background: transparent; color: #f8fafc; font: inherit; font-size: 15px; line-height: 38px; }
 			textarea::placeholder { color: #94a3b8; }
 			.send-button { width: 38px; height: 38px; flex: 0 0 38px; border: 0; border-radius: 12px; background: var(--accent); color: white; font-size: 17px; cursor: pointer; }
@@ -77,7 +91,7 @@
 			<header>
 				<div class="brand">
 					<div class="logo" aria-hidden="true">✦</div>
-					<div><h1>Pocket Pal</h1><p>iPhone task handoff</p></div>
+					<div><h1>Pocket Pal</h1><p>AI viewer and task assistant</p></div>
 				</div>
 				<div class="header-actions">
 					<div class="agent-status" id="agent-status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="agent-status-text">Ready</span></div>
@@ -92,6 +106,18 @@
 					<p>Chat for help, or hand a task to a Shortcut on this iPhone.</p>
 				</section>
 				<p class="shortcut-note">Shortcuts run only actions you set up and authorize. iOS does not allow apps to control arbitrary screens.</p>
+				<section class="recording-card" aria-labelledby="recording-heading">
+					<h3 id="recording-heading">Screen recording AI viewer</h3>
+					<p>Choose a saved MP4 or MOV (up to 500 MB and 2 hours), then ask about it. Only up to 8 sampled frames are sent for analysis; the video itself stays on this device.</p>
+					<div class="recording-controls">
+						<button id="choose-recording-button" class="recording-button secondary" type="button">Choose recording</button>
+						<button id="remove-recording-button" class="recording-button secondary" type="button" hidden>Remove</button>
+						<button id="analyze-recording-button" class="recording-button" type="button" disabled>Analyze recording</button>
+						<span id="recording-status" class="recording-status" role="status" aria-live="polite"></span>
+					</div>
+					<input id="recording-input" type="file" accept=".mp4,.mov,video/mp4,video/quicktime" hidden />
+					<video id="recording-preview" class="recording-preview" controls playsinline hidden></video>
+				</section>
 				<div id="chat-messages" class="chat-messages">
 					<div class="message assistant-message"><p>Hi — I’m your Pocket Pal. What can we tackle today?</p></div>
 				</div>
@@ -105,9 +131,13 @@
 			</main>
 			<div class="composer">
 				<div class="input-wrap">
+					<button id="attach-file-button" class="attach-button" type="button" aria-label="Choose a text file" title="Choose a text file">＋</button>
+					<input id="file-input" type="file" accept=".txt,.md,.csv,.json,.log,text/plain,text/markdown,text/csv,application/json" hidden />
 					<textarea id="user-input" placeholder="Message Pocket Pal" rows="1" autofocus></textarea>
 					<button id="send-button" class="send-button" aria-label="Send message">↑</button>
 				</div>
+				<div id="file-status" class="file-status" role="status" aria-live="polite"></div>
+				<p class="file-disclosure">Text files up to 100 KB. The selected file is included with messages until removed, but isn’t saved in conversation history.</p>
 				<div class="composer-actions">
 					<button id="run-shortcut-button" class="shortcut-button" type="button">Run task on iPhone ↗</button>
 					<span id="shortcut-name" class="shortcut-name">Shortcut not set up</span>
