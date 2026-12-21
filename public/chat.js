@@ -30,7 +30,7 @@ function saveHistory() {
 
 function renderHistory() {
 	chatMessages.replaceChildren();
-	chatHistory.forEach((message) => addMessageToChat(message.role, message.content, false));
+	chatHistory.forEach((message) => addMessageToChat(message.role, message.content));
 	chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
@@ -77,7 +77,6 @@ async function sendMessage() {
 	addMessageToChat("user", message);
 	chatHistory.push({ role: "user", content: message });
 	saveHistory();
-
 	userInput.value = "";
 	resizeInput();
 	typingIndicator.classList.add("visible");
@@ -101,10 +100,14 @@ async function sendMessage() {
 		const decoder = new TextDecoder();
 		let responseText = "";
 		let buffer = "";
+		let reachedEnd = false;
 
-		const consume = (text) => {
-			for (const data of consumeSseEvents(text).events) {
-				if (data === "[DONE]") return true;
+		const appendSseEvents = (events) => {
+			for (const data of events) {
+				if (data === "[DONE]") {
+					reachedEnd = true;
+					continue;
+				}
 				try {
 					const jsonData = JSON.parse(data);
 					const content = typeof jsonData.response === "string"
@@ -119,39 +122,19 @@ async function sendMessage() {
 					console.warn("Could not parse streamed response", error);
 				}
 			}
-			return false;
 		};
 
-		while (true) {
+		while (!reachedEnd) {
 			const { done, value } = await reader.read();
 			if (done) {
-				consume(buffer + "\n\n");
+				const parsed = consumeSseEvents(buffer + "\n\n");
+				appendSseEvents(parsed.events);
 				break;
 			}
 			buffer += decoder.decode(value, { stream: true });
 			const parsed = consumeSseEvents(buffer);
 			buffer = parsed.buffer;
-			for (const data of parsed.events) {
-				if (data === "[DONE]") {
-					buffer = "";
-					done = true;
-					break;
-				}
-				try {
-					const jsonData = JSON.parse(data);
-					const content = typeof jsonData.response === "string"
-						? jsonData.response
-						: jsonData.choices?.[0]?.delta?.content || "";
-					if (content) {
-						responseText += content;
-						assistantTextEl.textContent = responseText;
-						chatMessages.scrollTop = chatMessages.scrollHeight;
-					}
-				} catch (error) {
-					console.warn("Could not parse streamed response", error);
-				}
-			}
-			if (done) break;
+			appendSseEvents(parsed.events);
 		}
 
 		if (responseText) {
@@ -170,7 +153,7 @@ async function sendMessage() {
 	}
 }
 
-function addMessageToChat(role, content, shouldSave = false) {
+function addMessageToChat(role, content) {
 	const messageEl = document.createElement("div");
 	messageEl.className = `message ${role}-message`;
 	const paragraph = document.createElement("p");
@@ -178,11 +161,10 @@ function addMessageToChat(role, content, shouldSave = false) {
 	messageEl.appendChild(paragraph);
 	chatMessages.appendChild(messageEl);
 	chatMessages.scrollTop = chatMessages.scrollHeight;
-	if (shouldSave) saveHistory();
 }
 
 function consumeSseEvents(buffer) {
-	const normalized = buffer.replace(/\r/g, "");
+	let normalized = buffer.replace(/\r/g, "");
 	const events = [];
 	let eventEndIndex;
 	while ((eventEndIndex = normalized.indexOf("\n\n")) !== -1) {
