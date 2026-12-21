@@ -32,24 +32,44 @@
 			.brand h1 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
 			.brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 			.icon-button { border: 1px solid var(--border); background: rgba(31,41,55,.8); color: #cbd5e1; width: 38px; height: 38px; border-radius: 12px; cursor: pointer; }
-			main { overflow-y: auto; padding: 18px 16px 8px; }
+			.header-actions { display: flex; align-items: center; gap: 12px; }
+			main { overflow-y: auto; padding: 22px 16px 12px; }
+			.agent-status { display: flex; align-items: center; gap: 7px; color: #a7f3d0; font-size: 12px; font-weight: 600; }
+			.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px rgba(52,211,153,.55); }
+			.agent-status.working { color: #c4b5fd; }
+			.agent-status.working .status-dot { background: #a78bfa; box-shadow: 0 0 12px rgba(167,139,250,.55); animation: pulse 1.2s ease-in-out infinite; }
+			@keyframes pulse { 50% { opacity: .4; } }
+			.intro { margin: 0 0 22px; }
+			.eyebrow { margin: 0 0 8px; color: #a78bfa; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+			.intro h2 { margin: 0; max-width: 430px; font-size: clamp(26px, 7vw, 34px); line-height: 1.12; letter-spacing: -.04em; }
+			.intro p { margin: 9px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+			.shortcut-note { margin: -12px 0 18px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 			.chat-messages { display: flex; flex-direction: column; gap: 12px; }
 			.message { max-width: 86%; line-height: 1.55; font-size: 15px; animation: enter .18s ease-out; }
 			.message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 			.assistant-message { align-self: flex-start; background: var(--surface); border: 1px solid rgba(148,163,184,.12); border-radius: 18px 18px 18px 5px; padding: 12px 14px; }
 			.user-message { align-self: flex-end; background: var(--accent); border-radius: 18px 18px 5px 18px; padding: 12px 14px; }
 			@keyframes enter { from { opacity: 0; transform: translateY(4px); } }
+			.section-label { margin: 0 0 10px; color: #cbd5e1; font-size: 12px; font-weight: 600; }
 			.quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
-			.quick-action { border: 1px solid var(--border); background: rgba(31,41,55,.75); color: #e2e8f0; border-radius: 12px; padding: 10px 6px; font-size: 12px; cursor: pointer; }
+			.quick-action-heading { grid-column: 1 / -1; }
+			.quick-action { min-height: 80px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; border: 1px solid var(--border); background: linear-gradient(145deg, rgba(31,41,55,.94), rgba(17,24,39,.92)); color: #e2e8f0; text-align: left; border-radius: 14px; padding: 12px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, transform .15s; }
+			.quick-action:hover { border-color: #8b5cf6; transform: translateY(-1px); }
+			.quick-action:focus-visible, .icon-button:focus-visible, .send-button:focus-visible, .shortcut-button:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 2px; }
+			.action-icon { color: #c4b5fd; font-size: 17px; line-height: 1; }
 			.typing { display: none; color: var(--muted); font-size: 12px; padding: 4px 4px 0; }
 			.typing.visible { display: block; }
 			.composer { padding: 8px 16px calc(env(safe-area-inset-bottom) + 12px); }
 			.input-wrap { display: flex; align-items: flex-end; gap: 8px; border: 1px solid var(--border); background: var(--surface); border-radius: 18px; padding: 7px 7px 7px 14px; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+			.composer-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 2px 0; }
+			.shortcut-button { border: 0; padding: 5px 0; background: transparent; color: #c4b5fd; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+			.shortcut-button:disabled { opacity: .45; cursor: default; }
+			.shortcut-name { max-width: 55%; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 			textarea { flex: 1; min-height: 38px; max-height: 120px; border: 0; outline: 0; resize: none; background: transparent; color: #f8fafc; font: inherit; font-size: 15px; line-height: 38px; }
 			textarea::placeholder { color: #94a3b8; }
 			.send-button { width: 38px; height: 38px; flex: 0 0 38px; border: 0; border-radius: 12px; background: var(--accent); color: white; font-size: 17px; cursor: pointer; }
 			.send-button:disabled { opacity: .45; cursor: default; }
-			@media (min-width: 700px) { main { padding-inline: 24px; } .composer { padding-inline: 24px; } }
+			@media (min-width: 700px) { main { padding: 28px 24px 12px; } .composer { padding-inline: 24px; } .quick-actions { gap: 12px; } }
 		</style>
 	</head>
 	<body>
@@ -57,18 +77,29 @@
 			<header>
 				<div class="brand">
 					<div class="logo" aria-hidden="true">✦</div>
-					<div><h1>Pocket Pal</h1><p>Always in your pocket</p></div>
+					<div><h1>Pocket Pal</h1><p>iPhone task handoff</p></div>
 				</div>
-				<button class="icon-button" id="clear-button" title="Clear conversation" aria-label="Clear conversation">↻</button>
+				<div class="header-actions">
+					<div class="agent-status" id="agent-status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="agent-status-text">Ready</span></div>
+					<button class="icon-button" id="shortcut-setup-button" title="Set up iPhone Shortcut" aria-label="Set up iPhone Shortcut">⌘</button>
+					<button class="icon-button" id="clear-button" title="Clear conversation" aria-label="Clear conversation">↻</button>
+				</div>
 			</header>
 			<main>
+				<section class="intro" aria-labelledby="intro-heading">
+					<p class="eyebrow">Your agent, your iPhone</p>
+					<h2 id="intro-heading">Tell your agent what to do.</h2>
+					<p>Chat for help, or hand a task to a Shortcut on this iPhone.</p>
+				</section>
+				<p class="shortcut-note">Shortcuts run only actions you set up and authorize. iOS does not allow apps to control arbitrary screens.</p>
 				<div id="chat-messages" class="chat-messages">
 					<div class="message assistant-message"><p>Hi — I’m your Pocket Pal. What can we tackle today?</p></div>
 				</div>
 				<div class="quick-actions" id="quick-actions">
-					<button class="quick-action" data-prompt="Help me plan my day">Plan my day</button>
-					<button class="quick-action" data-prompt="Brainstorm three ideas for me">Brainstorm</button>
-					<button class="quick-action" data-prompt="Explain this clearly and briefly:">Explain</button>
+					<p class="section-label quick-action-heading">Quick commands</p>
+					<button class="quick-action" data-prompt="Help me plan my day"><span class="action-icon" aria-hidden="true">◷</span><span>Plan my day</span></button>
+					<button class="quick-action" data-prompt="Research this topic and summarize the key points:"><span class="action-icon" aria-hidden="true">⌕</span><span>Research</span></button>
+					<button class="quick-action" data-prompt="Help me draft a concise message about:"><span class="action-icon" aria-hidden="true">✎</span><span>Draft a message</span></button>
 				</div>
 				<div class="typing" id="typing-indicator">Pocket Pal is thinking…</div>
 			</main>
@@ -76,6 +107,10 @@
 				<div class="input-wrap">
 					<textarea id="user-input" placeholder="Message Pocket Pal" rows="1" autofocus></textarea>
 					<button id="send-button" class="send-button" aria-label="Send message">↑</button>
+				</div>
+				<div class="composer-actions">
+					<button id="run-shortcut-button" class="shortcut-button" type="button">Run task on iPhone ↗</button>
+					<span id="shortcut-name" class="shortcut-name">Shortcut not set up</span>
 				</div>
 			</div>
 		</div>

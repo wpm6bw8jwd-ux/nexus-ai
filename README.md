@@ -117,6 +117,16 @@ The frontend is a simple HTML/CSS/JavaScript application that:
 3. Processes streaming responses in real-time
 4. Maintains chat history on the client side
 
+### Running tasks on iPhone
+
+On iPhone, the composer can hand the entered task to an Apple Shortcut that you create and authorize:
+
+1. Create a Shortcut in Apple's Shortcuts app and add the specific actions you want it to perform. Configure it to receive text input.
+2. Open Pocket Pal on that iPhone, select the shortcut setup button, and enter the Shortcut's exact name.
+3. Enter a task and select **Run task on iPhone**. iOS opens that Shortcut with the task as its text input.
+
+The Shortcut controls which actions are available and may request confirmation from iOS. This handoff does not give the web app general access to the iPhone or let it tap through arbitrary apps and screens. Chat responses remain separate from Shortcut execution.
+
 ## Customization
 
 ### Changing the Model

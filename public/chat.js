@@ -4,11 +4,18 @@ const sendButton = document.getElementById("send-button");
 const typingIndicator = document.getElementById("typing-indicator");
 const clearButton = document.getElementById("clear-button");
 const quickActions = document.getElementById("quick-actions");
+const agentStatus = document.getElementById("agent-status");
+const agentStatusText = document.getElementById("agent-status-text");
+const shortcutSetupButton = document.getElementById("shortcut-setup-button");
+const runShortcutButton = document.getElementById("run-shortcut-button");
+const shortcutNameElement = document.getElementById("shortcut-name");
 
 const welcomeMessage = "Hi — I’m your Pocket Pal. What can we tackle today?";
 const storageKey = "pocket-pal-history";
+const shortcutStorageKey = "pocket-pal-shortcut-name";
 let chatHistory = loadHistory();
 let isProcessing = false;
+let shortcutName = loadShortcutName();
 
 function loadHistory() {
 	try {
@@ -26,6 +33,52 @@ function saveHistory() {
 	} catch (error) {
 		console.warn("Could not save conversation", error);
 	}
+}
+
+function loadShortcutName() {
+	try {
+		return localStorage.getItem(shortcutStorageKey) || "";
+	} catch (error) {
+		console.warn("Could not load iPhone Shortcut setting", error);
+		return "";
+	}
+}
+
+function updateShortcutName() {
+	shortcutNameElement.textContent = shortcutName || "Shortcut not set up";
+}
+
+function configureShortcut() {
+	const enteredName = window.prompt(
+		"Enter the exact name of the Apple Shortcut you created for agent tasks:",
+		shortcutName,
+	);
+	if (enteredName === null) return false;
+	if (!enteredName.trim()) {
+		window.alert("Enter the exact name of your Apple Shortcut.");
+		return false;
+	}
+
+	shortcutName = enteredName.trim();
+	try {
+		localStorage.setItem(shortcutStorageKey, shortcutName);
+	} catch (error) {
+		console.warn("Could not save iPhone Shortcut setting", error);
+	}
+	updateShortcutName();
+	return true;
+}
+
+function runTaskOnIPhone() {
+	const task = userInput.value.trim();
+	if (!task) {
+		userInput.focus();
+		return;
+	}
+	if (!shortcutName && !configureShortcut()) return;
+
+	const params = new URLSearchParams({ name: shortcutName, input: "text", text: task });
+	window.location.href = `shortcuts://run-shortcut?${params.toString()}`;
 }
 
 function renderHistory() {
@@ -62,8 +115,17 @@ clearButton.addEventListener("click", () => {
 	chatHistory = [{ role: "assistant", content: welcomeMessage }];
 	saveHistory();
 	renderHistory();
+	quickActions.hidden = false;
 	userInput.focus();
 });
+
+shortcutSetupButton.addEventListener("click", configureShortcut);
+runShortcutButton.addEventListener("click", runTaskOnIPhone);
+
+function setAgentStatus(working) {
+	agentStatus.classList.toggle("working", working);
+	agentStatusText.textContent = working ? "Working" : "Ready";
+}
 
 async function sendMessage() {
 	const message = userInput.value.trim();
@@ -73,6 +135,7 @@ async function sendMessage() {
 	userInput.disabled = true;
 	sendButton.disabled = true;
 	quickActions.hidden = true;
+	setAgentStatus(true);
 
 	addMessageToChat("user", message);
 	chatHistory.push({ role: "user", content: message });
@@ -147,6 +210,7 @@ async function sendMessage() {
 	} finally {
 		typingIndicator.classList.remove("visible");
 		isProcessing = false;
+		setAgentStatus(false);
 		userInput.disabled = false;
 		sendButton.disabled = false;
 		userInput.focus();
@@ -180,3 +244,5 @@ function consumeSseEvents(buffer) {
 
 renderHistory();
 resizeInput();
+quickActions.hidden = chatHistory.length > 1;
+updateShortcutName();
