@@ -1,8 +1,8 @@
 {
-	"name": "nexus-ai",
-	"description": "A simple chat application powered by Cloudflare Workers AI",
+	"name": "pocket-pal",
+	"description": "A mobile-first personal AI companion powered by Cloudflare Workers AI",
 	"cloudflare": {
-		"label": "LLM Chat App",
+		"label": "Pocket Pal",
 		"products": [
 			"Workers",
 			"Workers AI",
