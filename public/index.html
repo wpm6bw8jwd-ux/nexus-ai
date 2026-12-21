@@ -4,6 +4,12 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="theme-color" content="#111827" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="Pocket Pal" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="icon" href="/pwa-icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/pwa-icon.svg" />
 		<title>Pocket Pal</title>
 		<style>
 			:root {
@@ -17,17 +23,15 @@
 				--muted: #94a3b8;
 				--border: #374151;
 			}
-
 			* { box-sizing: border-box; }
 			body { margin: 0; min-height: 100dvh; background: radial-gradient(circle at top, #1e293b 0, #111827 55%); }
 			.app { max-width: 760px; height: 100dvh; margin: 0 auto; display: grid; grid-template-rows: auto 1fr auto; }
 			header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 14px) 16px 12px; border-bottom: 1px solid rgba(148,163,184,.12); }
 			.brand { display: flex; align-items: center; gap: 10px; }
-			.logo { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, #a78bfa, #6d28d9); box-shadow: 0 8px 24px rgba(139,92,246,.28); }
+			.logo { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 55%, #ec4899 100%); box-shadow: 0 8px 24px rgba(139,92,246,.28); }
 			.brand h1 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
 			.brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 			.icon-button { border: 1px solid var(--border); background: rgba(31,41,55,.8); color: #cbd5e1; width: 38px; height: 38px; border-radius: 12px; cursor: pointer; }
-
 			main { overflow-y: auto; padding: 18px 16px 8px; }
 			.chat-messages { display: flex; flex-direction: column; gap: 12px; }
 			.message { max-width: 86%; line-height: 1.55; font-size: 15px; animation: enter .18s ease-out; }
@@ -35,13 +39,11 @@
 			.assistant-message { align-self: flex-start; background: var(--surface); border: 1px solid rgba(148,163,184,.12); border-radius: 18px 18px 18px 5px; padding: 12px 14px; }
 			.user-message { align-self: flex-end; background: var(--accent); border-radius: 18px 18px 5px 18px; padding: 12px 14px; }
 			@keyframes enter { from { opacity: 0; transform: translateY(4px); } }
-
 			.quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 4px; }
 			.quick-action { border: 1px solid var(--border); background: rgba(31,41,55,.75); color: #e2e8f0; border-radius: 12px; padding: 10px 6px; font-size: 12px; cursor: pointer; }
 			.typing { display: none; color: var(--muted); font-size: 12px; padding: 4px 4px 0; }
 			.typing.visible { display: block; }
-
-			composer { padding: 8px 16px calc(env(safe-area-inset-bottom) + 12px); }
+			.composer { padding: 8px 16px calc(env(safe-area-inset-bottom) + 12px); }
 			.input-wrap { display: flex; align-items: flex-end; gap: 8px; border: 1px solid var(--border); background: var(--surface); border-radius: 18px; padding: 7px 7px 7px 14px; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
 			textarea { flex: 1; min-height: 38px; max-height: 120px; border: 0; outline: 0; resize: none; background: transparent; color: #f8fafc; font: inherit; font-size: 15px; line-height: 38px; }
 			textarea::placeholder { color: #94a3b8; }
@@ -78,5 +80,10 @@
 			</div>
 		</div>
 		<script src="chat.js"></script>
+		<script>
+			if ("serviceWorker" in navigator) {
+				window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(console.error));
+			}
+		</script>
 	</body>
 </html>
