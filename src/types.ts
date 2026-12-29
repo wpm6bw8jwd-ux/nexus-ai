@@ -21,3 +21,13 @@ export interface ChatMessage {
 	role: "system" | "user" | "assistant";
 	content: string;
 }
+
+export interface VideoAnalysisFrame {
+	timestamp: number;
+	image: string;
+}
+
+export interface VideoAnalysisRequest {
+	question: string;
+	frames: VideoAnalysisFrame[];
+}

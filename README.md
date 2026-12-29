@@ -127,6 +127,14 @@ On iPhone, the composer can hand the entered task to an Apple Shortcut that you 
 
 The Shortcut controls which actions are available and may request confirmation from iOS. This handoff does not give the web app general access to the iPhone or let it tap through arbitrary apps and screens. Chat responses remain separate from Shortcut execution.
 
+### Sharing files with Pocket Pal
+
+Select the attachment button in the composer to choose a `.txt`, `.md`, `.csv`, `.json`, or `.log` file from the iPhone Files picker (up to 100 KB). Only the file you select is read. Its text is sent to Workers AI with each message until you remove it; the file contents are not saved in local conversation history. The PWA has no blanket access to the device's files.
+
+### Analyzing screen recordings
+
+Select **Choose recording** to open a saved `.mp4` or `.mov` recording from the device. Pocket Pal samples up to eight frames in the browser and sends only those frames and your question to the Workers AI vision model when you select **Analyze recording**. The original video stays in the browser and is not saved by Pocket Pal. Because this is sparse frame sampling, the AI may miss brief on-screen changes; this is not live mirroring or remote device control.
+
 ## Customization
 
 ### Changing the Model
